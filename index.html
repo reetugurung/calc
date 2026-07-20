@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scientific Calculator</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 50%, #f472b6 100%);
+      --card-bg: rgba(255, 255, 255, 0.55);
+      --card-border: rgba(255, 255, 255, 0.8);
+      --text-dark: #500724;
+      --btn-sci: #ebdcf9;
+      --btn-sci-hover: #e2cbfa;
+      --btn-num: #ffffff;
+      --btn-num-hover: #fdf2f8;
+      --btn-op: #d8b4fe;
+      --btn-op-hover: #ca9cfb;
+      --btn-action: #f472b6;
+      --btn-action-hover: #ec4899;
+      --btn-equal: #e11d48;
+      --btn-equal-hover: #be123c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--bg-gradient);
+      font-family: "Georgia", "Times New Roman", serif;
+      padding: 20px;
+    }
+
+    /* Outer Device Shell */
+    .calculator-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 2px solid var(--card-border);
+      border-radius: 40px;
+      padding: 28px 22px 32px;
+      box-shadow: 0 20px 40px rgba(186, 110, 150, 0.25),
+                  inset 0 1px 2px rgba(255, 255, 255, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Top Decorative Hearts */
+    .card-header {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      color: #f43f5e;
+      font-size: 14px;
+    }
+
+    /* Display Screen */
+    .display {
+      text-align: right;
+      padding: 10px 12px;
+      min-height: 70px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .display-text {
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: -1px;
+    }
+
+    /* Scientific Label Divider */
+    .section-divider {
+      text-align: center;
+      color: #be185d;
+      font-size: 14px;
+      font-style: italic;
+      letter-spacing: 1px;
+      position: relative;
+      margin-bottom: 2px;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 25%;
+      height: 1px;
+      background: rgba(190, 24, 93, 0.2);
+    }
+    .section-divider::before { left: 8px; }
+    .section-divider::after { right: 8px; }
+
+    /* Button Grids */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .btn {
+      height: 48px;
+      border: none;
+      border-radius: 16px;
+      font-family: "Georgia", "Times New Roman", serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04),
+                  inset 0 1px 1px rgba(255, 255, 255, 0.8);
+      transition: all 0.12s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Button Variants */
+    .btn-sci {
+      background: var(--btn-sci);
+      font-size: 1rem;
+    }
+    .btn-sci:hover { background: var(--btn-sci-hover); }
+
+    .btn-action {
+      background: #fca5a5;
+      color: var(--text-dark);
+      font-weight: 700;
+    }
+    .btn-action:hover { background: #f87171; }
+
+    .btn-num {
+      background: var(--btn-num);
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .btn-num:hover { background: var(--btn-num-hover); }
+
+    .btn-op {
+      background: var(--btn-op);
+      font-size: 1.3rem;
+    }
+    .btn-op:hover { background: var(--btn-op-hover); }
+
+    .btn-equal {
+      background: #fb7185;
+      color: #ffffff;
+      font-size: 1.4rem;
+    }
+    .btn-equal:hover { background: var(--btn-equal); }
+
+    /* Wide Zero Key */
+    .btn-zero {
+      grid-column: span 2;
+      border-radius: 20px;
+    }
+
+    sup {
+      font-size: 0.65em;
+      vertical-align: super;
+      line-height: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator-card">
+    <!-- Header Hearts -->
+    <div class="card-header">
+      <span>♥</span>
+      <span>♡</span>
+      <span>♥</span>
+    </div>
+
+    <!-- Display -->
+    <div class="display">
+      <div id="display" class="display-text">0</div>
+    </div>
+
+    <!-- Scientific Section Divider -->
+    <div class="section-divider">✦ scientific ✦</div>
+
+    <!-- Scientific Keyboard -->
+    <div class="grid">
+      <button class="btn btn-sci" onclick="appendFunc('sin(')">sin</button>
+      <button class="btn btn-sci" onclick="appendFunc('cos(')">cos</button>
+      <button class="btn btn-sci" onclick="appendFunc('tan(')">tan</button>
+      <button class="btn btn-sci" onclick="appendValue('π')">π</button>
+
+      <button class="btn btn-sci" onclick="appendFunc('sqr')">x²</button>
+      <button class="btn btn-sci" onclick="appendFunc('cube')">x³</button>
+      <button class="btn btn-sci" onclick="appendFunc('√(')">√</button>
+      <button class="btn btn-sci" onclick="appendFunc('log(')">log</button>
+
+      <button class="btn btn-sci" onclick="appendFunc('ln(')">ln</button>
+      <button class="btn btn-sci" onclick="appendFunc('e^')">e<sup>x</sup></button>
+      <button class="btn btn-sci" onclick="appendValue('(')">(</button>
+      <button class="btn btn-sci" onclick="appendValue(')')">)</button>
+
+      <button class="btn btn-sci" onclick="appendFunc('recip')">1/x</button>
+      <button class="btn btn-sci" onclick="appendFunc('!')">!</button>
+      <button class="btn btn-sci" onclick="appendValue('e')">EE</button>
+      <button class="btn btn-sci" onclick="appendValue('Ans')">Ans</button>
+    </div>
+
+    <!-- Main Numeric & Basic Math Keyboard -->
+    <div class="grid">
+      <button class="btn btn-action" onclick="clearAll()">AC</button>
+      <button class="btn btn-action" onclick="toggleSign()">+/-</button>
+      <button class="btn btn-action" onclick="appendValue('%')">%</button>
+      <button class="btn btn-op" onclick="appendValue('÷')">÷</button>
+
+      <button class="btn btn-num" onclick="appendValue('7')">7</button>
+      <button class="btn btn-num" onclick="appendValue('8')">8</button>
+      <button class="btn btn-num" onclick="appendValue('9')">9</button>
+      <button class="btn btn-op" onclick="appendValue('×')">×</button>
+
+      <button class="btn btn-num" onclick="appendValue('4')">4</button>
+      <button class="btn btn-num" onclick="appendValue('5')">5</button>
+      <button class="btn btn-num" onclick="appendValue('6')">6</button>
+      <button class="btn btn-op" onclick="appendValue('–')">–</button>
+
+      <button class="btn btn-num" onclick="appendValue('1')">1</button>
+      <button class="btn btn-num" onclick="appendValue('2')">2</button>
+      <button class="btn btn-num" onclick="appendValue('3')">3</button>
+      <button class="btn btn-op" onclick="appendValue('+')">+</button>
+
+      <button class="btn btn-num btn-zero" onclick="appendValue('0')">0</button>
+      <button class="btn btn-num" onclick="appendValue('.')">.</button>
+      <button class="btn btn-equal" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <script>
+    const displayEl = document.getElementById('display');
+    let expr = '';
+    let lastAns = '0';
+    let isEvaluated = false;
+
+    function updateDisplay(val) {
+      displayEl.textContent = val || '0';
+    }
+
+    function appendValue(val) {
+      if (isEvaluated && !['+', '–', '×', '÷', '%'].includes(val)) {
+        expr = '';
+      }
+      isEvaluated = false;
+
+      if (displayEl.textContent === '0' && val !== '.') {
+        expr = '';
+      }
+      expr += val;
+      updateDisplay(expr);
+    }
+
+    function appendFunc(fn) {
+      if (isEvaluated) isEvaluated = false;
+
+      if (fn === 'sqr') {
+        expr += '**2';
+      } else if (fn === 'cube') {
+        expr += '**3';
+      } else if (fn === 'recip') {
+        expr = `1/(${expr || '1'})`;
+      } else if (fn === '!') {
+        expr += '!';
+      } else if (fn === 'e^') {
+        expr += 'Math.exp(';
+      } else {
+        expr += fn;
+      }
+      updateDisplay(expr);
+    }
+
+    function clearAll() {
+      expr = '';
+      updateDisplay('0');
+    }
+
+    function toggleSign() {
+      if (!expr) return;
+      if (expr.startsWith('-')) {
+        expr = expr.slice(1);
+      } else {
+        expr = '-' + expr;
+      }
+      updateDisplay(expr);
+    }
+
+    function factorial(n) {
+      if (n < 0) return NaN;
+      if (n === 0 || n === 1) return 1;
+      let result = 1;
+      for (let i = 2; i <= n; i++) result *= i;
+      return result;
+    }
+
+    function calculate() {
+      try {
+        let parsed = expr
+          .replace(/÷/g, '/')
+          .replace(/×/g, '*')
+          .replace(/–/g, '-')
+          .replace(/π/g, 'Math.PI')
+          .replace(/Ans/g, lastAns)
+          .replace(/sin\(/g, 'Math.sin(')
+          .replace(/cos\(/g, 'Math.cos(')
+          .replace(/tan\(/g, 'Math.tan(')
+          .replace(/log\(/g, 'Math.log10(')
+          .replace(/ln\(/g, 'Math.log(')
+          .replace(/√\(/g, 'Math.sqrt(')
+          .replace(/%/g, '/100');
+
+        // Handle factorials (e.g., 5!)
+        parsed = parsed.replace(/(\d+)!/g, (_, n) => factorial(parseInt(n)));
+
+        let result = Function(`'use strict'; return (${parsed})`)();
+
+        if (typeof result === 'number') {
+          // Format long decimals nicely
+          result = Math.round(result * 1e10) / 1e10;
+        }
+
+        lastAns = result.toString();
+        expr = lastAns;
+        updateDisplay(expr);
+        isEvaluated = true;
+      } catch (err) {
+        updateDisplay('Error');
+        expr = '';
+      }
+    }
+  </script>
+</body>
+</html>
